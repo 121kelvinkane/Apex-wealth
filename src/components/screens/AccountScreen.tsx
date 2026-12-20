@@ -2,25 +2,21 @@
 import React from "react";
 import { ChevronRight, Shield, Bell, CreditCard, FileText, HelpCircle, LogOut, Crown, Wallet, KeyRound } from "lucide-react";
 
-interface AccountItem {
+interface MenuItem {
   label: string;
   icon: any;
   action?: string;
 }
-interface AccountSection {
-  title: string;
-  items: AccountItem[];
-}
 
-const sections: AccountSection[] = [
+const sections: { title: string; items: MenuItem[] }[] = [
   { title: "Profile", items: [
-    { label: "Personal Information", icon: Crown },
-    { label: "Notifications", icon: Bell },
+    { label: "Personal Information", icon: Crown, action: "sheet:profile" },
+    { label: "Notifications", icon: Bell, action: "sheet:notifications" },
   ]},
   { title: "Security", items: [
-    { label: "Two-Factor Authentication", icon: Shield },
-    { label: "Change Password", icon: KeyRound },
-    { label: "Active Devices", icon: FileText },
+    { label: "Two-Factor Authentication", icon: Shield, action: "sheet:2fa" },
+    { label: "Change Password", icon: KeyRound, action: "sheet:password" },
+    { label: "Active Devices", icon: FileText, action: "sheet:devices" },
   ]},
   { title: "Wallet", items: [
     { label: "Withdrawal Account", icon: CreditCard, action: "sheet:withdrawal" },
@@ -52,13 +48,17 @@ export default function AccountScreen({ onAction }: { onAction: (a: string) => v
         <section key={sec.title} className="bg-surface rounded-2xl border border-line shadow-sm overflow-hidden">
           <p className="text-xs font-semibold text-ink-muted uppercase tracking-wide px-4 pt-4 pb-2">{sec.title}</p>
           <div className="divide-y divide-line">
-            {sec.items.map((it)=>{ const Icon=it.icon; return (
-              <button key={it.label} onClick={()=>onAction(it.action || "sheet:account")} className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-surface-2 transition-colors text-left">
-                <span className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-brand"><Icon size={18}/></span>
-                <span className="flex-1 text-sm font-medium text-ink">{it.label}</span>
-                <ChevronRight size={18} className="text-ink-muted"/>
-              </button>
-            );})}
+            {sec.items.map((it)=>{ 
+              const Icon = it.icon; 
+              const handleClick = () => onAction(it.action || "sheet:account");
+              return (
+                <button key={it.label} onClick={handleClick} className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-surface-2 transition-colors text-left">
+                  <span className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-brand"><Icon size={18}/></span>
+                  <span className="flex-1 text-sm font-medium text-ink">{it.label}</span>
+                  <ChevronRight size={18} className="text-ink-muted"/>
+                </button>
+              );
+            })}
           </div>
         </section>
       ))}
