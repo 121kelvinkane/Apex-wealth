@@ -2,7 +2,17 @@
 import React from "react";
 import { ChevronRight, Shield, Bell, CreditCard, FileText, HelpCircle, LogOut, Crown, Wallet, KeyRound } from "lucide-react";
 
-const sections = [
+interface AccountItem {
+  label: string;
+  icon: any;
+  action?: string;
+}
+interface AccountSection {
+  title: string;
+  items: AccountItem[];
+}
+
+const sections: AccountSection[] = [
   { title: "Profile", items: [
     { label: "Personal Information", icon: Crown },
     { label: "Notifications", icon: Bell },
@@ -22,6 +32,7 @@ const sections = [
     { label: "Risk Disclosures", icon: Shield, action: "sheet:terms" },
   ]},
 ];
+
 export default function AccountScreen({ onAction }: { onAction: (a: string) => void }) {
   return (
     <>
