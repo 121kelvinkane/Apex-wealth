@@ -2,6 +2,7 @@
 import React from "react";
 import { ChevronRight, Shield, Bell, CreditCard, FileText, HelpCircle, LogOut, Crown, Wallet, KeyRound } from "lucide-react";
 
+// EXPLICIT TYPE DEFINITION TO FIX TYPESCRIPT ERROR
 interface MenuItem {
   label: string;
   icon: any;
