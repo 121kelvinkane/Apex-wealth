@@ -1,26 +1,68 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
+
+@theme {
+  /* Option 1: Modern & Clean (default) */
+  --color-bg: #F4F6FB;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F1F5F9;
+  --color-line: #E5EAF2;
+  --color-ink: #0F172A;
+  --color-ink-muted: #64748B;
+  --color-brand: #2563EB;
+  --color-brand-hover: #1D4ED8;
+  --color-brand-contrast: #FFFFFF;
+  --color-success: #10B981;
+  --color-danger: #EF4444;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+/* Option 2: Premium Dark */
+[data-theme="premium-dark"] {
+  --color-bg: #0A0F1E;
+  --color-surface: #121A2E;
+  --color-surface-2: #1B2438;
+  --color-line: #243049;
+  --color-ink: #F8FAFC;
+  --color-ink-muted: #94A3B8;
+  --color-brand: #38BDF8;
+  --color-brand-hover: #0EA5E9;
+  --color-brand-contrast: #04121F;
+  --color-success: #34D399;
+  --color-danger: #F87171;
+}
+
+/* Option 3: Elegant & Colorful */
+[data-theme="elegant"] {
+  --color-bg: #F5F3FF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F3EEFF;
+  --color-line: #E9E2F7;
+  --color-ink: #1E1B4B;
+  --color-ink-muted: #6D6A8A;
+  --color-brand: #7C3AED;
+  --color-brand-hover: #6D28D9;
+  --color-brand-contrast: #FFFFFF;
+  --color-success: #10B981;
+  --color-danger: #EF4444;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gradient-brand: linear-gradient(135deg, #60A5FA, #2563EB);
+  --gradient-banner: linear-gradient(135deg, #DBEAFE, #EFF6FF);
+}
+[data-theme="premium-dark"] {
+  --gradient-brand: linear-gradient(135deg, #22D3EE, #3B82F6);
+  --gradient-banner: linear-gradient(135deg, #1E3A8A, #0F172A);
+}
+[data-theme="elegant"] {
+  --gradient-brand: linear-gradient(135deg, #A78BFA, #7C3AED);
+  --gradient-banner: linear-gradient(135deg, #EDE9FE, #F5F3FF);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  body { @apply bg-bg text-ink antialiased; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.brand-gradient { background-image: var(--gradient-brand); }
+.banner-gradient { background-image: var(--gradient-banner); }
+html { scroll-behavior: smooth; }
