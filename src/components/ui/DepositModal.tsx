@@ -35,8 +35,8 @@ export default function DepositModal({ isOpen, onClose }: { isOpen: boolean; onC
   const isOverLimit = numericAmount > 1000000;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm p-0 md:p-4">
-      <div className="bg-surface w-full md:max-w-md rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-ink/60 backdrop-blur-sm p-0 md:p-4">
+      <div className="bg-surface w-full md:max-w-md rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
         <div className="w-full flex justify-center pt-3 pb-1 md:hidden"><div className="w-12 h-1.5 bg-line rounded-full" /></div>
         <div className="p-6 border-b border-line flex justify-between items-center">
           <h2 className="text-lg font-semibold text-ink">{step === "success" ? "Deposit Initiated" : "Top Up Wallet"}</h2>

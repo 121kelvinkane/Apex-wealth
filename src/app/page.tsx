@@ -1,169 +1,143 @@
 ﻿"use client";
 import React, { useState } from "react";
-import {
-  Eye, EyeOff, ArrowUpRight, ArrowRight, Boxes, Users, Activity, Gift,
-  FileText, MessageSquare, Settings, MoreHorizontal, Home, Sparkles,
-} from "lucide-react";
+import { Home, Boxes, Users, User, Activity, Gift, FileText, MessageSquare, CheckSquare, CreditCard, HelpCircle, Shield, LogOut, Share2 } from "lucide-react";
 import Header from "@/components/layout/Header";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher";
+import SheetModal from "@/components/ui/SheetModal";
 import DepositModal from "@/components/ui/DepositModal";
+import HomeScreen from "@/components/screens/HomeScreen";
+import ProductsScreen from "@/components/screens/ProductsScreen";
+import TeamScreen from "@/components/screens/TeamScreen";
+import MyTeamScreen from "@/components/screens/MyTeamScreen";
+import AccountScreen from "@/components/screens/AccountScreen";
 
-const quickAccess = [
-  { label: "Products", icon: Boxes },
-  { label: "My Team", icon: Users },
-  { label: "Activity", icon: Activity },
-  { label: "Rewards", icon: Gift },
-  { label: "Transactions", icon: FileText },
-  { label: "Messages", icon: MessageSquare },
-  { label: "Settings", icon: Settings },
-  { label: "More", icon: MoreHorizontal },
-];
+type Nav = "home" | "products" | "team" | "myteam" | "account";
+const navItems = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "products", label: "Products", icon: Boxes },
+  { id: "team", center: true, icon: Users },
+  { id: "myteam", label: "My Team", icon: Users },
+  { id: "account", label: "Account", icon: User },
+] as const;
 
-const activity = [
-  { title: "Robot activated", time: "Today, 08:24 AM", amount: "+FCFA 0.00", up: true, icon: Sparkles },
-  { title: "Deposit successful", time: "Yesterday, 06:12 PM", amount: "+FCFA 5,000", up: true, icon: ArrowUpRight },
-];
+const sheetData: any = {
+  activity: { title: "Activity", rows: [
+    { icon: CheckSquare, primary: "Robot activated", secondary: "Today, 08:24 AM", right: "+FCFA 0.00", color: "text-success" },
+    { icon: CreditCard, primary: "Deposit successful", secondary: "Yesterday, 06:12 PM", right: "+FCFA 5,000", color: "text-success" },
+    { icon: Gift, primary: "Referral reward", secondary: "2 days ago", right: "+FCFA 1,200", color: "text-success" },
+  ]},
+  rewards: { title: "Rewards", rows: [
+    { icon: Gift, primary: "Daily login bonus", secondary: "Claimable", right: "FCFA 250", color: "text-brand" },
+    { icon: Share2, primary: "Invite 3 friends", secondary: "1/3 completed", right: "FCFA 3,000", color: "text-brand" },
+  ]},
+  transactions: { title: "Transactions", rows: [
+    { icon: CreditCard, primary: "Deposit", secondary: "Dec 18, 2026", right: "+FCFA 5,000", color: "text-success" },
+    { icon: Boxes, primary: "Bot subscription", secondary: "Dec 17, 2026", right: "-FCFA 1,000", color: "text-danger" },
+    { icon: Gift, primary: "Referral payout", secondary: "Dec 15, 2026", right: "+FCFA 1,200", color: "text-success" },
+  ]},
+  messages: { title: "Messages", rows: [
+    { icon: MessageSquare, primary: "Welcome to Gridbot Premium", secondary: "Support • 3 unread", right: "New", color: "text-brand" },
+    { icon: Shield, primary: "Security update", secondary: "System • read", right: "✓", color: "text-ink-muted" },
+  ]},
+  tasks: { title: "Services & Tasks", rows: [
+    { icon: CheckSquare, primary: "Verify email", secondary: "Completed", right: "+FCFA 500", color: "text-success" },
+    { icon: Users, primary: "Complete KYC", secondary: "Pending", right: "+FCFA 2,000", color: "text-brand" },
+    { icon: Share2, primary: "First referral", secondary: "In progress", right: "+FCFA 1,000", color: "text-brand" },
+  ]},
+  withdrawal: { title: "Withdrawal Account", rows: [
+    { icon: CreditCard, primary: "Mobile Money", secondary: "Orange •••• 8842", right: "Default", color: "text-success" },
+    { icon: Boxes, primary: "Bank Transfer", secondary: "Not linked", right: "Add", color: "text-brand" },
+  ]},
+  allservices: { title: "All Services", rows: [
+    { icon: Boxes, primary: "Products", secondary: "Browse bots", right: "→", color: "text-brand" },
+    { icon: Users, primary: "My Team", secondary: "Referrals", right: "→", color: "text-brand" },
+    { icon: Activity, primary: "Activity", secondary: "Recent", right: "→", color: "text-brand" },
+    { icon: FileText, primary: "Transactions", secondary: "Ledger", right: "→", color: "text-brand" },
+  ]},
+  help: { title: "Help Center", rows: [
+    { icon: HelpCircle, primary: "FAQ", secondary: "Common questions", right: "→", color: "text-brand" },
+    { icon: MessageSquare, primary: "Contact support", secondary: "24/7 live chat", right: "→", color: "text-brand" },
+  ]},
+  terms: { title: "Legal", rows: [
+    { icon: FileText, primary: "Terms of Service", secondary: "v2.4 • Jan 2026", right: "→", color: "text-brand" },
+    { icon: Shield, primary: "Risk Disclosures", secondary: "Capital at risk", right: "→", color: "text-brand" },
+  ]},
+  share: { title: "Share Gridbot", rows: [
+    { icon: Share2, primary: "WhatsApp", secondary: "Send invite", right: "→", color: "text-success" },
+    { icon: MessageSquare, primary: "Telegram", secondary: "Send invite", right: "→", color: "text-brand" },
+  ]},
+  account: { title: "Profile", rows: [
+    { icon: User, primary: "Lacazet", secondary: "Premium Member", right: "Edit", color: "text-brand" },
+  ]},
+  logout: { title: "Log Out", rows: [
+    { icon: LogOut, primary: "End this session?", secondary: "You'll need to sign in again", right: "Confirm", color: "text-danger" },
+  ]},
+};
 
-function Sparkline({ positive = true }: { positive?: boolean }) {
-  const pts = positive ? "0,20 12,14 24,16 36,8 48,10 60,2" : "0,8 12,12 24,10 36,16 48,14 60,20";
-  return (
-    <svg width="64" height="24" viewBox="0 0 60 24" fill="none" className="overflow-visible">
-      <polyline points={pts} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export default function Dashboard() {
-  const [showBalance, setShowBalance] = useState(true);
+export default function App() {
+  const [activeNav, setActiveNav] = useState<Nav>("home");
   const [isDepositOpen, setIsDepositOpen] = useState(false);
+  const [sheetKey, setSheetKey] = useState<string | null>(null);
+
+  const onAction = (a: string) => {
+    if (a === "deposit") return setIsDepositOpen(true);
+    if (a.startsWith("nav:")) return setActiveNav(a.slice(4) as Nav);
+    if (a.startsWith("sheet:")) return setSheetKey(a.slice(6));
+  };
+  const sheet = sheetKey ? sheetData[sheetKey] : null;
 
   return (
     <div className="min-h-screen bg-bg pb-28">
       <Header />
+      <main key={activeNav} className="max-w-md mx-auto px-4 space-y-4 pt-4 screen-enter">
+        {activeNav === "home" && <HomeScreen onAction={onAction} />}
+        {activeNav === "products" && <ProductsScreen onAction={onAction} />}
+        {activeNav === "team" && <TeamScreen onAction={onAction} />}
+        {activeNav === "myteam" && <MyTeamScreen onAction={onAction} />}
+        {activeNav === "account" && <AccountScreen onAction={onAction} />}
+      </main>
 
-      <main className="max-w-md mx-auto px-4 space-y-5 pt-4">
-        <ThemeSwitcher />
-
-        {/* Greeting banner */}
-        <section className="banner-gradient rounded-2xl p-5 border border-line relative overflow-hidden">
-          <div className="relative z-10">
-            <h2 className="text-xl font-bold text-ink">Hello, Daniel 👋</h2>
-            <p className="text-sm text-ink-muted mt-0.5">Welcome back to Gridbot</p>
-          </div>
-          <div className="absolute right-4 bottom-2 text-4xl opacity-90">🤖</div>
-        </section>
-
-        {/* Wallet balance card */}
-        <section className="bg-surface rounded-2xl p-5 border border-line shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-ink-muted">Wallet Balance</span>
-            <button onClick={() => setShowBalance(s => !s)} aria-label="Toggle balance visibility" className="p-1 text-ink-muted hover:text-ink">
-              {showBalance ? <Eye size={18} /> : <EyeOff size={18} />}
-            </button>
-          </div>
-          <div className="flex items-end justify-between mt-1">
-            <h1 className="text-3xl font-extrabold tracking-tight text-ink">
-              {showBalance ? "FCFA 652,130.569" : "FCFA ••••••••"}
-            </h1>
-            <span className="text-success"><Sparkline positive /></span>
-          </div>
-          <div className="flex items-center gap-1.5 mt-1 text-sm">
-            <span className="text-success font-semibold flex items-center"><ArrowUpRight size={14} /> +12.5%</span>
-            <span className="text-ink-muted">vs last week</span>
-          </div>
-          <button
-            onClick={() => setIsDepositOpen(true)}
-            className="w-full mt-4 brand-gradient text-brand-contrast font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-opacity"
-          >
-            <ArrowUpRight size={18} /> Top Up Wallet
-          </button>
-        </section>
-
-        {/* Stat cards */}
-        <section className="grid grid-cols-2 gap-4">
-          <div className="bg-surface rounded-2xl p-4 border border-line shadow-sm">
-            <div className="text-2xl">🤖</div>
-            <p className="text-xs text-ink-muted mt-2">My Robots</p>
-            <p className="text-2xl font-bold text-ink leading-tight">0</p>
-            <p className="text-xs text-ink-muted flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> Active</p>
-          </div>
-          <div className="bg-surface rounded-2xl p-4 border border-line shadow-sm">
-            <div className="flex items-center justify-between"><span className="text-2xl">🏆</span><span className="text-success"><Sparkline positive /></span></div>
-            <p className="text-xs text-ink-muted mt-2">Today's Earnings</p>
-            <p className="text-2xl font-bold text-ink leading-tight">FCFA 0.00</p>
-          </div>
-        </section>
-
-        {/* Quick access */}
-        <section>
-          <h3 className="text-sm font-semibold text-ink mb-3">Quick Access</h3>
-          <div className="grid grid-cols-4 gap-3">
-            {quickAccess.map((q) => {
-              const Icon = q.icon;
+      {/* Floating bottom nav — now a real router */}
+      <nav className="fixed bottom-4 inset-x-0 z-40 px-4">
+        <div className="max-w-md mx-auto bg-surface border border-line rounded-full shadow-xl px-3 py-2">
+          <div className="grid grid-cols-5 items-center">
+            {navItems.map((n: any) => {
+              const Icon = n.icon;
+              const isActive = activeNav === n.id;
+              if (n.center) return (
+                <button key={n.id} onClick={()=>setActiveNav(n.id)} className="flex justify-center" aria-label="Team">
+                  <span className={`w-14 h-14 bg-violet text-white rounded-full flex items-center justify-center shadow-lg -mt-7 transition-transform ${isActive ? "scale-110 ring-4 ring-violet/20" : "hover:scale-105 active:scale-95"}`}>
+                    <Icon size={24}/>
+                  </span>
+                </button>
+              );
               return (
-                <button key={q.label} className="bg-surface rounded-xl p-3 border border-line flex flex-col items-center gap-2 hover:bg-surface-2 transition-colors shadow-sm">
-                  <span className="w-9 h-9 rounded-lg bg-surface-2 flex items-center justify-center text-brand"><Icon size={18} /></span>
-                  <span className="text-[11px] font-medium text-ink">{q.label}</span>
+                <button key={n.id} onClick={()=>setActiveNav(n.id)} className="flex justify-center">
+                  <span className={`flex flex-col items-center gap-0.5 rounded-full px-4 py-2 transition-all ${isActive ? "bg-brand text-brand-contrast shadow-sm" : "text-ink hover:text-brand"}`}>
+                    <Icon size={20}/>
+                    <span className="text-[11px] font-semibold">{n.label}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
-        </section>
-
-        {/* Recent activity */}
-        <section className="bg-surface rounded-2xl p-5 border border-line shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-ink">Recent Activity</h3>
-            <button className="text-xs font-semibold text-brand flex items-center gap-0.5">View All <ArrowRight size={12} /></button>
-          </div>
-          <div className="space-y-3">
-            {activity.map((a, i) => {
-              const Icon = a.icon;
-              return (
-                <div key={i} className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-success/10 text-success flex items-center justify-center flex-shrink-0"><Icon size={16} /></span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-ink truncate">{a.title}</p>
-                    <p className="text-xs text-ink-muted">{a.time}</p>
-                  </div>
-                  <span className="text-sm font-semibold text-success">{a.amount}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Invite card */}
-        <section className="brand-gradient rounded-2xl p-5 flex items-center justify-between shadow-sm">
-          <div>
-            <h3 className="text-lg font-bold text-brand-contrast">Invite Friends</h3>
-            <p className="text-sm text-brand-contrast/80">Get exciting rewards!</p>
-            <button className="mt-3 bg-brand-contrast text-ink text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-1">Invite Now <ArrowRight size={14} /></button>
-          </div>
-          <div className="text-5xl">🎁</div>
-        </section>
-      </main>
-
-      {/* Bottom nav */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line">
-        <div className="max-w-md mx-auto grid grid-cols-4 py-2">
-          {[
-            { label: "Home", icon: Home, active: true },
-            { label: "Products", icon: Boxes, active: false },
-            { label: "My Team", icon: Users, active: false },
-            { label: "Account", icon: MoreHorizontal, active: false },
-          ].map((n) => {
-            const Icon = n.icon;
-            return (
-              <button key={n.label} className={`flex flex-col items-center gap-1 py-1 text-[11px] font-medium transition-colors ${n.active ? "text-brand" : "text-ink-muted hover:text-ink"}`}>
-                <Icon size={20} /> {n.label}
-              </button>
-            );
-          })}
         </div>
       </nav>
 
-      <DepositModal isOpen={isDepositOpen} onClose={() => setIsDepositOpen(false)} />
+      <SheetModal open={!!sheet} title={sheet?.title || ""} onClose={()=>setSheetKey(null)}>
+        {sheet && (
+          <div className="space-y-1">
+            {sheet.rows.map((r: any, i: number) => { const Icon=r.icon; return (
+              <div key={i} className="flex items-center gap-3 py-3 border-b border-line last:border-0">
+                <span className="w-10 h-10 rounded-xl bg-surface-2 flex items-center justify-center text-brand"><Icon size={18}/></span>
+                <div className="flex-1 min-w-0"><p className="text-sm font-medium text-ink truncate">{r.primary}</p><p className="text-xs text-ink-muted">{r.secondary}</p></div>
+                <span className={`text-sm font-semibold ${r.color}`}>{r.right}</span>
+              </div>
+            );})}
+          </div>
+        )}
+      </SheetModal>
+
+      <DepositModal isOpen={isDepositOpen} onClose={()=>setIsDepositOpen(false)} />
     </div>
   );
 }
