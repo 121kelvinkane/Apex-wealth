@@ -55,7 +55,7 @@ export default function HomeScreen({ onAction }: { onAction: (a: string) => void
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20"/>
         <div className="absolute -right-4 -top-4 w-32 h-32 bg-white/10 rounded-full blur-2xl"/>
         <div className="relative z-10">
-          <h2 className="text-2xl font-bold text-white">Hello, Daniel 👋</h2>
+          <h2 className="text-2xl font-bold text-white">Hello, Lacazet 👋</h2>
           <p className="text-sm text-white/80 mt-0.5">Welcome back to Gridbot</p>
           <div className="inline-flex items-center gap-1.5 mt-3 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/30">
             <Crown size={14} className="text-yellow-300" fill="#FCD34D"/>
