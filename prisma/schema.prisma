@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KycStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountType {
+  USER_WALLET
+  PLATFORM_CLEARING
+  PROVIDER_RECEIVABLE
+  REFERRAL_PAYABLE
+  REVENUE
+}
+
+enum Direction {
+  DEBIT
+  CREDIT
+}
+
+enum EntryKind {
+  DEPOSIT
+  WITHDRAWAL
+  REFERRAL_CREDIT
+  FEE
+  ADJUSTMENT
+}
+
+enum EntryStatus {
+  PENDING
+  POSTED
+  VOID
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum ReferralStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String              @id @default(cuid())
+  email        String              @unique
+  name         String?
+  passwordHash String?
+  role         Role                @default(USER)
+  kycStatus    KycStatus           @default(PENDING)
+  createdAt    DateTime            @default(now())
+  accounts     Account[]
+  payments     PaymentIntent[]
+  referrals    Referral[]          @relation("referrer")
+  referredBy   Referral[]          @relation("referee")
+  withdrawals  WithdrawalRequest[]
+}
+
+model Account {
+  id       String       @id @default(cuid())
+  code     String       @unique
+  type     AccountType
+  currency String       @default("XOF")
+  userId   String?
+  user     User?        @relation(fields: [userId], references: [id])
+  lines    LedgerLine[]
+}
+
+model JournalEntry {
+  id             String       @id @default(cuid())
+  idempotencyKey String       @unique
+  kind           EntryKind
+  status         EntryStatus  @default(POSTED)
+  reference      String?
+  createdAt      DateTime     @default(now())
+  postedAt       DateTime?
+  lines          LedgerLine[]
+}
+
+model LedgerLine {
+  id          String       @id @default(cuid())
+  entryId     String
+  entry       JournalEntry @relation(fields: [entryId], references: [id])
+  accountId   String
+  account     Account      @relation(fields: [accountId], references: [id])
+  direction   Direction
+  amountMinor BigInt
+  currency    String       @default("XOF")
+  createdAt   DateTime     @default(now())
+
+  @@index([accountId])
+}
+
+model PaymentIntent {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  provider       String
+  providerRef    String?       @unique
+  amountMinor    BigInt
+  currency       String        @default("XOF")
+  status         PaymentStatus @default(CREATED)
+  idempotencyKey String        @unique
+  createdAt      DateTime      @default(now())
+}
+
+model Referral {
+  id          String         @id @default(cuid())
+  referrerId  String
+  referrer    User           @relation("referrer", fields: [referrerId], references: [id])
+  refereeId   String
+  referee     User           @relation("referee", fields: [refereeId], references: [id])
+  status      ReferralStatus @default(PENDING)
+  creditMinor BigInt?
+  approvedBy  String?
+  createdAt   DateTime       @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  payload   Json
+  createdAt DateTime @default(now())
+}
+
+model PerformancePoint {
+  id        String   @id @default(cuid())
+  accountId String
+  asOf      DateTime
+  navMinor  BigInt
+  source    String
+
+  @@unique([accountId, asOf])
+}
+
+model WithdrawalRequest {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  amountMinor BigInt
+  currency    String   @default("XOF")
+  status      String   @default("PENDING")
+  bankRef     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  approvedBy  String?
+
+  @@index([userId])
+  @@index([status])
+}
